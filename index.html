@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track live gold prices (XAU/USD) with real-time updates. Access karat breakdown tables, gold unit converters, custom sparkline trends, and simulated price alerts.">
+    <title>AURA Gold Price Live Tracker - Real-time Gold Exchange Rates</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background glowing aesthetics -->
+    <div class="bg-glowing-dots">
+        <div class="glow-shape glow-shape-1" id="glow1"></div>
+        <div class="glow-shape glow-shape-2" id="glow2"></div>
+    </div>
+
+    <!-- Main site container -->
+    <div class="container">
+        <!-- Site Header -->
+        <header>
+            <div class="brand-wrapper">
+                <div class="logo-icon">Au</div>
+                <div>
+                    <h1 id="siteTitle">AURA GOLD</h1>
+                    <p class="subtitle">Live Spot Price & Karat Breakdown Dashboard</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-icon" id="themeToggle" aria-label="Toggle Light/Dark Theme" title="Toggle Theme">
+                    <svg viewBox="0 0 24 24" id="themeIconSun" style="display:none;">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg viewBox="0 0 24 24" id="themeIconMoon">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button class="btn-icon" id="refreshBtn" aria-label="Refresh Data" title="Refresh Price">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Upper Dashboard: Hero spot price & trend chart -->
+        <div class="dashboard-grid">
+            <!-- Hero Live Price Card -->
+            <section class="card hero-price-card" id="priceHeroCard">
+                <div>
+                    <div class="card-title">
+                        <span>LIVE SPOT PRICE</span>
+                        <span class="purity-pct">Per Troy Ounce (oz t)</span>
+                    </div>
+                    <!-- Currency tabs -->
+                    <div class="currency-selector-tabs" role="tablist">
+                        <button class="tab-btn active" id="tabUSD" data-currency="USD" role="tab" aria-selected="true">USD</button>
+                        <button class="tab-btn" id="tabEUR" data-currency="EUR" role="tab" aria-selected="false">EUR</button>
+                        <button class="tab-btn" id="tabGBP" data-currency="GBP" role="tab" aria-selected="false">GBP</button>
+                        <button class="tab-btn" id="tabJPY" data-currency="JPY" role="tab" aria-selected="false">JPY</button>
+                        <button class="tab-btn" id="tabAUD" data-currency="AUD" role="tab" aria-selected="false">AUD</button>
+                        <button class="tab-btn" id="tabCAD" data-currency="CAD" role="tab" aria-selected="false">CAD</button>
+                        <button class="tab-btn" id="tabEGP" data-currency="EGP" role="tab" aria-selected="false">EGP</button>
+                    </div>
+
+                    <!-- Main Price Reading -->
+                    <div class="price-main">
+                        <div class="price-label">Gold Price</div>
+                        <div class="price-display-wrapper">
+                            <span class="price-val" id="goldSpotPrice">$0.00</span>
+                            <span class="price-change-badge up" id="goldPriceChange">
+                                <span id="changeIcon">▲</span> <span id="changeValue">+0.00%</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Last updated / status indicators -->
+                <div class="live-indicator-bar">
+                    <div class="live-indicator">
+                        <div class="live-dot" id="liveDot"></div>
+                        <span id="liveStatusText">Live Feed Active</span>
+                    </div>
+                    <span id="lastUpdatedText">Syncing...</span>
+                </div>
+            </section>
+
+            <!-- Custom Sparkline Trend Chart Card -->
+            <section class="card chart-card" id="trendChartCard">
+                <div class="card-title">
+                    <span>PRICE TREND INDICATOR</span>
+                    <div class="chart-header-actions">
+                        <button class="btn-pill active" id="chartTime24H">24H</button>
+                        <button class="btn-pill" id="chartTime7D">7D</button>
+                        <button class="btn-pill" id="chartTime30D">30D</button>
+                    </div>
+                </div>
+                <!-- Interactive Chart SVG Container -->
+                <div class="chart-container" id="chartContainer">
+                    <div class="chart-tooltip" id="chartTooltip">
+                        <div id="tooltipDate">Date</div>
+                        <div class="tooltip-val" id="tooltipValue">$0.00</div>
+                    </div>
+                    <svg class="chart-svg" id="priceChart" viewBox="0 0 500 220" preserveAspectRatio="none">
+                        <!-- Chart definitions for gradients -->
+                        <defs>
+                            <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="var(--gold-primary)" stop-opacity="0.3"></stop>
+                                <stop offset="100%" stop-color="var(--gold-primary)" stop-opacity="0.0"></stop>
+                            </linearGradient>
+                            <linearGradient id="gridGradient" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="var(--border-color)" stop-opacity="0.1"></stop>
+                                <stop offset="100%" stop-color="var(--border-color)" stop-opacity="0.8"></stop>
+                            </linearGradient>
+                        </defs>
+                        <!-- Grid lines -->
+                        <g id="chartGridLines"></g>
+                        <!-- Area gradient fill -->
+                        <path id="chartArea" d="" fill="url(#chartGradient)"></path>
+                        <!-- Sparkline path line -->
+                        <path id="chartPath" d="" fill="none" stroke="var(--gold-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+                        <!-- Chart point hover highlighter -->
+                        <circle id="chartHoverPoint" cx="0" cy="0" r="6" fill="var(--gold-primary)" stroke="var(--text-primary)" stroke-width="2" style="display:none;"></circle>
+                        <!-- Tooltip vertical alignment tracker line -->
+                        <line id="chartHoverLine" x1="0" y1="0" x2="0" y2="220" stroke="var(--border-color)" stroke-width="1.5" stroke-dasharray="4 4" style="display:none;"></line>
+                    </svg>
+                </div>
+            </section>
+        </div>
+
+        <!-- Middle Section: Karat calculator & Weight Converter -->
+        <div class="calculator-grid">
+            <!-- Karat prices breakdown card -->
+            <section class="card" id="karatCard">
+                <div class="card-title">
+                    <span>KARAT PRICE CALCULATOR</span>
+                    <span class="purity-pct" id="karatCurrencyLabel">USD / Gram</span>
+                </div>
+                <table class="karat-table" id="karatTable">
+                    <thead>
+                        <tr>
+                            <th>Karat / Purity</th>
+                            <th>Purity %</th>
+                            <th class="price-col">Price / Gram</th>
+                            <th class="price-col">Price / Kg</th>
+                        </tr>
+                    </thead>
+                    <tbody id="karatTableBody">
+                        <!-- Will be dynamically loaded -->
+                        <tr class="shimmer-row">
+                            <td colspan="4">
+                                <div class="shimmer shimmer-text" style="width: 100%;"></div>
+                                <div class="shimmer shimmer-text" style="width: 90%;"></div>
+                                <div class="shimmer shimmer-text" style="width: 95%;"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Currency/Weight Converter Card -->
+            <section class="card" id="converterCard">
+                <div class="card-title">
+                    <span>GOLD INVESTMENT CONVERTER</span>
+                    <span class="purity-pct">Weight & Currency Exchange</span>
+                </div>
+                <form class="converter-form" id="converterForm" onsubmit="return false;">
+                    <!-- Weight Input -->
+                    <div class="input-group">
+                        <label class="input-label" for="convertWeight">Weight</label>
+                        <div class="input-control-wrapper">
+                            <input class="input-control" type="number" id="convertWeight" value="1" step="any" min="0">
+                            <select class="input-unit" id="convertWeightUnit" aria-label="Weight Unit">
+                                <option value="oz">Ounces (oz t)</option>
+                                <option value="g">Grams (g)</option>
+                                <option value="kg">Kilograms (kg)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Interchange Arrow Icon -->
+                    <div class="converter-arrows">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 4v16M17 20l4-4M17 20l-4-4M7 20V4M7 4L3 8M7 4l4 8"></path>
+                        </svg>
+                    </div>
+
+                    <!-- Target Currency Value -->
+                    <div class="input-group">
+                        <label class="input-label" for="convertCurrencyValue">Equivalent Value</label>
+                        <div class="input-control-wrapper">
+                            <input class="input-control" type="text" id="convertCurrencyValue" readonly>
+                            <select class="input-unit" id="convertCurrencySelect" aria-label="Target Currency">
+                                <option value="USD">USD ($)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="GBP">GBP (£)</option>
+                                <option value="JPY">JPY (¥)</option>
+                                <option value="AUD">AUD ($)</option>
+                                <option value="CAD">CAD ($)</option>
+                                <option value="EGP">EGP (E£)</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <!-- Bottom Row: Price Alert Simulator & Live Price Ticker -->
+        <div class="bottom-row">
+            <!-- Price Alert Panel -->
+            <section class="card alerts-card" id="alertsCard">
+                <div class="card-title">
+                    <span>SPOT PRICE ALERTS</span>
+                    <span class="purity-pct">Simulated alerts trigger</span>
+                </div>
+                <!-- Add Alert Form -->
+                <form class="alerts-form" id="alertsForm" onsubmit="return false;">
+                    <div class="input-group">
+                        <label class="input-label" for="alertCondition">Condition</label>
+                        <div class="input-control-wrapper">
+                            <select class="select-control" id="alertCondition">
+                                <option value="above">Price Rises Above</option>
+                                <option value="below">Price Drops Below</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label" for="alertValue">Target Price (USD)</label>
+                        <div class="input-control-wrapper">
+                            <input class="input-control" type="number" id="alertValue" placeholder="e.g. 2450" step="any" min="0" required>
+                            <span class="input-unit">USD</span>
+                        </div>
+                    </div>
+                    <button class="btn-primary" id="saveAlertBtn" type="button">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        Set Alert
+                    </button>
+                </form>
+
+                <!-- Active Alerts -->
+                <div class="active-alerts-list" id="activeAlertsList">
+                    <div class="no-alerts-msg" id="noAlertsMsg">No price alerts set.</div>
+                </div>
+            </section>
+
+            <!-- Real-Time Ticker Simulator Feed -->
+            <section class="card ticker-card" id="tickerCard">
+                <div class="card-title">
+                    <span>LIVE TICKER SIMULATOR</span>
+                    <span class="purity-pct">Updates every 5-10s</span>
+                </div>
+                <div class="ticker-price-list" id="tickerPriceList">
+                    <!-- Dynamic live ticker entries showing incremental updates -->
+                    <div class="no-alerts-msg">Waiting for ticker stream...</div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer section -->
+        <footer>
+            <p>&copy; 2026 AURA Financial Inc. Market data provided as-is by <a href="https://github.com/haxqer/FreeExchangeRateApi" target="_blank" rel="noopener noreferrer">FreeExchangeRateApi</a>.</p>
+        </footer>
+    </div>
+
+    <!-- Notification Banner -->
+    <div class="notification-banner" id="notifBanner" aria-live="polite">
+        <svg class="notification-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <div class="notification-content">
+            <div class="notification-title" id="notifTitle">Price Alert Triggered!</div>
+            <div class="notification-desc" id="notifDesc">Gold price has met your threshold.</div>
+        </div>
+        <button class="btn-close" id="closeNotifBtn" aria-label="Dismiss Alert">&times;</button>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
